@@ -1,0 +1,1 @@
+"""BhashaVidya AI - Backend package."""

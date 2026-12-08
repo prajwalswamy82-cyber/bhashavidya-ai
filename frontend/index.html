@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BhashaVidya AI — Vernacular Pedagogy & Real-Time Classroom Translation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar no-print">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">अ</div>
+        <div>
+          <h1>BhashaVidya AI</h1>
+          <p class="subtitle">Mother-Tongue-Based Primary Pedagogy & Real-Time Translation (Grades 1–5)</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="aiModeBadge" class="badge badge-neutral">Checking engine...</span>
+        <span id="wsStatusBadge" class="badge badge-subtle">WebSocket: Ready</span>
+      </div>
+    </header>
+
+    <!-- Primary Navigation -->
+    <nav class="nav-tabs no-print" role="tablist" aria-label="Workspace modules">
+      <button class="tab-btn active" data-tab="translator" role="tab" aria-selected="true">
+        🎙️ Live Translator
+      </button>
+      <button class="tab-btn" data-tab="lessons" role="tab" aria-selected="false">
+        📘 Vernacular Lesson Studio
+      </button>
+      <button class="tab-btn" data-tab="stories" role="tab" aria-selected="false">
+        📖 Bilingual Story Builder
+      </button>
+      <button class="tab-btn" data-tab="flashcards" role="tab" aria-selected="false">
+        🃏 Phonics Flashcards
+      </button>
+      <button class="tab-btn" data-tab="analytics" role="tab" aria-selected="false">
+        📊 Classroom Analytics
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: REAL-TIME CLASSROOM TRANSLATOR -->
+      <section id="tab-translator" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h2>Real-Time Classroom Translation & Live Captioning</h2>
+            <p>Speak or type in the instruction language to project child-friendly mother-tongue translations with phonetic reading aids.</p>
+          </div>
+          <label class="toggle-inline">
+            <input type="checkbox" id="liveProjectionToggle" />
+            <span>Classroom Projection Mode</span>
+          </label>
+        </div>
+
+        <div class="card control-bar">
+          <div class="field-group">
+            <label for="trSourceLang">Teacher / Input Language</label>
+            <select id="trSourceLang"></select>
+          </div>
+          <button id="swapLangBtn" class="btn btn-icon" title="Swap languages" aria-label="Swap languages">⇄</button>
+          <div class="field-group">
+            <label for="trTargetLang">Student Mother Tongue</label>
+            <select id="trTargetLang"></select>
+          </div>
+          <div class="field-group">
+            <label for="trGrade">Primary Grade</label>
+            <select id="trGrade">
+              <option value="1">Grade 1 (Age 6–7)</option>
+              <option value="2">Grade 2 (Age 7–8)</option>
+              <option value="3" selected>Grade 3 (Age 8–9)</option>
+              <option value="4">Grade 4 (Age 9–10)</option>
+              <option value="5">Grade 5 (Age 10–11)</option>
+            </select>
+          </div>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="trSimplify" checked />
+            <span>Simplify for Kids</span>
+          </label>
+        </div>
+
+        <div class="translator-grid" id="translatorGrid">
+          <!-- Input Column -->
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Classroom Speech / Text Input</h3>
+              <button id="micBtn" class="btn btn-secondary btn-sm">🎤 Start Voice</button>
+            </div>
+            <textarea
+              id="trInputText"
+              rows="5"
+              placeholder="Try: 'Plants make their own food using sunlight.' or speak into your microphone..."
+            >Plants make their own food using sunlight.</textarea>
+            <div class="quick-prompts">
+              <span>Quick classroom phrases:</span>
+              <button class="chip-btn" data-phrase="Good morning children">Good morning children</button>
+              <button class="chip-btn" data-phrase="Plants make their own food using sunlight">Photosynthesis</button>
+              <button class="chip-btn" data-phrase="Water is essential for all living things">Water &amp; Life</button>
+              <button class="chip-btn" data-phrase="The Earth revolves around the Sun">Solar System</button>
+            </div>
+            <div class="action-row">
+              <button id="translateBtn" class="btn btn-primary">Translate &amp; Adapt</button>
+              <button id="wsStreamBtn" class="btn btn-outline">⚡ Stream via WebSocket</button>
+            </div>
+          </div>
+
+          <!-- Output Column -->
+          <div class="card output-card" id="translationOutputCard">
+            <div class="card-title-row">
+              <h3>Mother-Tongue Output</h3>
+              <div class="btn-group">
+                <button id="speakOutputBtn" class="btn btn-secondary btn-sm" disabled>🔊 Listen</button>
+                <button id="copyOutputBtn" class="btn btn-outline btn-sm" disabled>📋 Copy</button>
+              </div>
+            </div>
+            <div id="trOutputMain" class="vernacular-display">
+              Your translated classroom caption will appear here.
+            </div>
+            <div id="trTransliteration" class="transliteration-line"></div>
+            <div id="trExplanation" class="explanation-box hidden"></div>
+            <div id="trPronunciation" class="tip-box hidden"></div>
+            <div id="trVocabWrap" class="vocab-chips hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VERNACULAR LESSON STUDIO -->
+      <section id="tab-lessons" class="tab-panel">
+        <div class="panel-header no-print">
+          <div>
+            <h2>NEP 2020 Vernacular Lesson &amp; Worksheet Studio</h2>
+            <p>Generate mother-tongue primary lessons with culturally grounded analogies, bilingual vocabulary bridges, and formative quizzes.</p>
+          </div>
+          <button id="printLessonBtn" class="btn btn-outline hidden">🖨️ Print Worksheet</button>
+        </div>
+
+        <div class="studio-layout">
+          <div class="studio-sidebar no-print">
+            <form id="lessonForm" class="card form-stack">
+              <h3>Create New Lesson</h3>
+              <div class="field-group">
+                <label for="lessonTopic">Lesson Topic</label>
+                <input id="lessonTopic" type="text" required placeholder="e.g., Photosynthesis, Water Cycle, Fractions" value="Photosynthesis" />
+              </div>
+              <div class="field-group">
+                <label for="lessonSubject">Subject</label>
+                <select id="lessonSubject"></select>
+              </div>
+              <div class="two-col">
+                <div class="field-group">
+                  <label for="lessonGrade">Grade</label>
+                  <select id="lessonGrade">
+                    <option value="1">Grade 1</option>
+                    <option value="2">Grade 2</option>
+                    <option value="3" selected>Grade 3</option>
+                    <option value="4">Grade 4</option>
+                    <option value="5">Grade 5</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="lessonMotherTongue">Mother Tongue</label>
+                  <select id="lessonMotherTongue"></select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="lessonInstLang">Bridge / Instruction Language</label>
+                <select id="lessonInstLang"></select>
+              </div>
+              <label class="checkbox-pill">
+                <input type="checkbox" id="lessonIncludeQuiz" checked />
+                <span>Include 4-Question Formative Quiz</span>
+              </label>
+              <button type="submit" id="generateLessonBtn" class="btn btn-primary">✨ Generate Lesson Plan</button>
+            </form>
+
+            <div class="card saved-list-card">
+              <h3>Saved Lessons</h3>
+              <div id="savedLessonsList" class="saved-list">
+                <p class="muted">No lessons generated yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-main">
+            <div id="lessonDisplay" class="card lesson-document">
+              <div class="empty-state">
+                <div class="empty-emoji">📘</div>
+                <h3>Ready to Build a Bilingual Primary Lesson</h3>
+                <p>Choose a topic and student mother tongue on the left, then click <strong>Generate Lesson Plan</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BILINGUAL STORY BUILDER -->
+      <section id="tab-stories" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Bilingual Story &amp; Reading Comprehension Studio</h2>
+            <p>Create culturally resonant primary-grade stories with side-by-side mother-tongue text, transliteration, and audio read-aloud.</p>
+          </div>
+        </div>
+
+        <div class="studio-layout">
+          <div class="studio-sidebar">
+            <form id="storyForm" class="card form-stack">
+              <h3>Generate Bilingual Story</h3>
+              <div class="field-group">
+                <label for="storyTheme">Story Theme</label>
+                <input id="storyTheme" type="text" required value="Saving Rainwater in Our Village" placeholder="e.g., Counting Mangoes, The Clever Sparrow" />
+              </div>
+              <div class="field-group">
+                <label for="storyMoral">Moral / Value Focus</label>
+                <input id="storyMoral" type="text" value="Kindness and Curiosity" />
+              </div>
+              <div class="two-col">
+                <div class="field-group">
+                  <label for="storyGrade">Grade</label>
+                  <select id="storyGrade">
+                    <option value="1">Grade 1</option>
+                    <option value="2" selected>Grade 2</option>
+                    <option value="3">Grade 3</option>
+                    <option value="4">Grade 4</option>
+                    <option value="5">Grade 5</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="storyMotherTongue">Mother Tongue</label>
+                  <select id="storyMotherTongue"></select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="storyBridgeLang">Bridge Language</label>
+                <select id="storyBridgeLang"></select>
+              </div>
+              <button type="submit" id="generateStoryBtn" class="btn btn-primary">📖 Create Story</button>
+            </form>
+
+            <div class="card saved-list-card">
+              <h3>Saved Stories</h3>
+              <div id="savedStoriesList" class="saved-list">
+                <p class="muted">No stories generated yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-main">
+            <div id="storyDisplay" class="card story-document">
+              <div class="empty-state">
+                <div class="empty-emoji">📖</div>
+                <h3>Storybook Canvas</h3>
+                <p>Generate a bilingual story to read aloud paragraph by paragraph with comprehension questions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PHONICS & PICTURE FLASHCARDS -->
+      <section id="tab-flashcards" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Interactive Picture-Word &amp; Phonics Flashcards</h2>
+            <p>Click any card to hear vernacular pronunciation and track foundational vocabulary mastery.</p>
+          </div>
+          <div class="filter-row">
+            <select id="fcLangFilter" aria-label="Filter by language"></select>
+            <select id="fcCategoryFilter" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <option value="Nature">Nature</option>
+              <option value="Science">Science</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Everyday">Everyday</option>
+            </select>
+            <button id="toggleAddCardBtn" class="btn btn-primary btn-sm">+ Add Card</button>
+          </div>
+        </div>
+
+        <form id="addFlashcardForm" class="card add-card-form hidden">
+          <h3>Add Custom Vernacular Flashcard</h3>
+          <div class="grid-4">
+            <input id="fcEmoji" type="text" value="🦋" placeholder="Emoji" maxlength="6" required />
+            <input id="fcEnglish" type="text" placeholder="English Word (e.g., Butterfly)" required />
+            <select id="fcNewLang"></select>
+            <select id="fcNewCategory">
+              <option value="Nature">Nature</option>
+              <option value="Science">Science</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Everyday">Everyday</option>
+            </select>
+          </div>
+          <div class="grid-3">
+            <input id="fcVernacular" type="text" placeholder="Mother-Tongue Word" required />
+            <input id="fcTranslit" type="text" placeholder="Phonetic Transliteration" />
+            <input id="fcExample" type="text" placeholder="Simple Example Sentence" />
+          </div>
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary btn-sm">Save Flashcard</button>
+            <button type="button" id="cancelAddCardBtn" class="btn btn-outline btn-sm">Cancel</button>
+          </div>
+        </form>
+
+        <div id="flashcardsGrid" class="flashcards-grid"></div>
+      </section>
+
+      <!-- TAB 5: CLASSROOM ANALYTICS -->
+      <section id="tab-analytics" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Classroom Analytics &amp; Mastery Overview</h2>
+            <p>Live usage metrics persisted in SQLite across translations, lesson plans, flashcards, and student quizzes.</p>
+          </div>
+          <button id="refreshAnalyticsBtn" class="btn btn-outline btn-sm">↻ Refresh</button>
+        </div>
+
+        <div class="kpi-grid" id="analyticsKpis"></div>
+
+        <div class="analytics-two-col">
+          <div class="card">
+            <h3>Language Usage Breakdown</h3>
+            <div id="langBreakdownList" class="bar-list"></div>
+          </div>
+          <div class="card">
+            <h3>Recent Student Quiz Attempts</h3>
+            <div id="recentQuizzesList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Classroom Translations</h3>
+          <div id="recentTranslationsTable" class="table-scroll"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/speech.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

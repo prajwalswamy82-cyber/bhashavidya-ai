@@ -1,0 +1,16 @@
+services:
+  bhashavidya:
+    build: .
+    container_name: bhashavidya-ai
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+    volumes:
+      - bhashavidya_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  bhashavidya_data:
